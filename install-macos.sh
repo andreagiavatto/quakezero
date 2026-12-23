@@ -1,6 +1,4 @@
 #!/bin/bash
-# Installs a release build as a self-contained folder: <dest>/quakezero
-# Never touches existing configs or an existing pak00.pk3.
 set -euo pipefail
 
 cd "$(dirname "$0")"
@@ -18,7 +16,6 @@ done
 
 mkdir -p "${DEST}/baseqz"
 
-# Replace rather than overwrite: macOS kills a program whose signed file changes in place.
 put() {
 	cp -c "$1" "$2.new"
 	chmod 644 "$2.new"
@@ -53,7 +50,6 @@ if [ ! -f "${DEST}/baseqz/pak00.pk3" ]; then
 	fi
 fi
 
-# Settings from running the build in place; the game reads them until it saves its own.
 for cfg in "${BUILD}"/baseqz/*.cfg; do
 	if [ -f "$cfg" ] && [ ! -f "${DEST}/baseqz/$(basename "$cfg")" ]; then
 		cp "$cfg" "${DEST}/baseqz/"
