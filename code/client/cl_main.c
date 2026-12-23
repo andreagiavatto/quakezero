@@ -3813,6 +3813,7 @@ void CL_InitRef(void) {
 #ifdef USE_RENDERER_DLOPEN
     GetRefAPI_t GetRefAPI;
     char dllName[MAX_OSPATH];
+    qboolean useVulkan;
 #endif
 
     Com_Printf("----- Initializing Renderer ----\n");
@@ -3839,7 +3840,13 @@ void CL_InitRef(void) {
 
     rendererLib = NULL;
 
-    if (Q_stristr(Sys_BinaryName(), "-vulkan") || getenv("QUAKEZERO_VULKAN")) {
+#ifdef VULKAN_ONLY
+    useVulkan = qtrue;
+#else
+    useVulkan = (qboolean)(Q_stristr(Sys_BinaryName(), "-vulkan") || getenv("QUAKEZERO_VULKAN"));
+#endif
+
+    if (useVulkan) {
         Com_sprintf(dllName, sizeof(dllName), "vulkan" ARCH_STRING DLL_EXT);
         rendererLib = Sys_LoadDll(dllName, qfalse);
         if (!rendererLib)

@@ -3120,7 +3120,11 @@ static void FS_Startup(const char* gameName) {
 	fs_basepath = Cvar_Get("fs_basepath", Sys_DefaultInstallPath(), CVAR_INIT | CVAR_PROTECTED);
 	fs_basegame = Cvar_Get("fs_basegame", "", CVAR_INIT);
 	Cvar_Get("fs_skipWorkshop", "0", CVAR_INIT);
+#ifdef __APPLE__
+	homePath = Sys_DefaultHomePath();
+#else
 	homePath = Cvar_VariableString("com_homepath")[0] ? Sys_DefaultHomePath() : NULL;
+#endif
 	if (!homePath || !homePath[0]) {
 		homePath = fs_basepath->string;
 	}
