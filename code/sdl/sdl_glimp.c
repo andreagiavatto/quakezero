@@ -1069,8 +1069,10 @@ static int GLimp_SetMode(int mode, int fullscreen, qboolean noborder, qboolean f
 static qboolean vkBundledLibrary;
 
 static void VKimp_LoadBundledLibrary(void) {
+    static const char* const locations[] = {"../Frameworks/", ""};
     char path[MAX_OSPATH];
     const char* base;
+    int i;
 
     if (vkBundledLibrary)
         return;
@@ -1079,11 +1081,14 @@ static void VKimp_LoadBundledLibrary(void) {
     if (!base)
         return;
 
-    Com_sprintf(path, sizeof(path), "%s../Frameworks/libMoltenVK.dylib", base);
+    for (i = 0; i < (int)ARRAY_LEN(locations); i++) {
+        Com_sprintf(path, sizeof(path), "%s%slibMoltenVK.dylib", base, locations[i]);
 
-    if (SDL_Vulkan_LoadLibrary(path)) {
-        vkBundledLibrary = qtrue;
-        ri.Printf(PRINT_ALL, "...using %s\n", path);
+        if (SDL_Vulkan_LoadLibrary(path)) {
+            vkBundledLibrary = qtrue;
+            ri.Printf(PRINT_ALL, "...using %s\n", path);
+            return;
+        }
     }
 }
 #endif
