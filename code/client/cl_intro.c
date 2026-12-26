@@ -628,7 +628,7 @@ static qboolean Intro_Christmas(void) {
     qtime_t now;
 
     Com_RealTime(&now);
-    return now.tm_mon == 11 && now.tm_mday >= 13 && now.tm_mday <= 28;
+    return now.tm_mon == 11 && now.tm_mday >= 13 && now.tm_mday <= 25;
 }
 
 static void Intro_Pixel(float x, float y, const float* c, float alpha) {
@@ -904,13 +904,13 @@ static void Intro_Text(float x0) {
 }
 
 static void Intro_Version(float t, float x0) {
-    const char* to = PRODUCT_VERSION;
+    const char* to = PRODUCT_VERSION_SHOWN;
     const char* from = INTRO_VER_FROM;
     float top = Intro_Block() + INTRO_CAPH * INTRO_TK + INTRO_VER_GAP, base = top + INTRO_VER_SIZE * INTRO_VER_CAP;
     float line = INTRO_VER_SIZE * 1.15f, x = x0, px, py, wide;
     int i, n = 0;
 
-    for (i = 0; to[i] && to[i] != '-' && to[i] != '+'; i++) {
+    for (i = 0; to[i] && to[i] != '-' && to[i] != '+' && to[i] != ' '; i++) {
         float late = n * 0.09f, at, part;
         int last, digit, k;
 

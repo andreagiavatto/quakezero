@@ -643,7 +643,9 @@ void CG_AddChatFrom(const char *rawText, int teamOnly, int extraTime, int sender
     cg.chatSlideKey = cg.time;
     cg.chatSlideIn = qtrue;
 
-    if (len > 0 && text[len - 1] == '\n' && len <= size) {
+    if (len >= size) {
+        size = Q_UTF8_Start(text, size) + 1;
+    } else if (len > 0 && text[len - 1] == '\n') {
         size = len;
     }
     Q_strncpyz(cg.currentChatLine.text, text, size);
@@ -676,7 +678,10 @@ static qboolean CG_ChatLineShowing(const chatLine_t* line) {
 }
 
 #define CHAT_TEXT_SHRINK 0.9f
-#define CHAT_LINE_HEIGHT (13.0f * ch_chatScale.value)
+#define CHAT_MAX_SCALE 0.44f
+#define CHAT_LINE_HEIGHT (13.0f * ch_chatScale.value * chatGrow)
+
+static float chatGrow = 1.0f;
 
 static float CG_DrawChatLine(float x, float y, float scale, float* color, const chatLine_t* line, int style) {
     const clientInfo_t* ci;
@@ -715,7 +720,7 @@ static float CG_DrawChatLine(float x, float y, float scale, float* color, const 
         }
         trap_R_SetColor(NULL);
     }
-    if (ch_chatScale.value > 1.0f) {
+    if (ch_chatScale.value > 1.0f || chatGrow > 1.0f) {
         float room = MAX(640.0f, 480.0f * cgs.glconfig.vidWidth / cgs.glconfig.vidHeight) - x;
         float width = CG_DrawTextWidth(line->text, scale, 256, 1);
 
@@ -844,9 +849,10 @@ void CG_DrawChat(float x, float y, float w, float h, float scale) {
 
     if (scale == 0.0f || scale < 0.1f) {
         scale = 0.1f;
-    } else if (scale > 0.22f) {
-        scale = 0.22f;
+    } else if (scale > CHAT_MAX_SCALE) {
+        scale = CHAT_MAX_SCALE;
     }
+    chatGrow = MAX(1.0f, scale / CHAT_STANDARD_SCALE);
     scale *= CHAT_TEXT_SHRINK * ch_chatScale.value;
 
     if (cg.currentChatLine.startTime != 0 && cg.time > cg.currentChatLine.endTime) {

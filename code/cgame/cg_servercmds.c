@@ -515,6 +515,7 @@ static void CG_ParseTeamInfo(void) {
 void CG_ParseServerinfo(void) {
     const char* info;
     const char* mapname;
+    const char* number;
     const char* version;
 
     info = CG_ConfigString(CS_SERVERINFO);
@@ -522,8 +523,10 @@ void CG_ParseServerinfo(void) {
     cgs.gametype = atoi(Info_ValueForKey(info, "g_gametype"));
     cgs.qzServer = !Q_stricmp(Info_ValueForKey(info, "com_gamename"), PRODUCT_NAME) ||
                      !Q_stricmp(Info_ValueForKey(info, "com_gamename"), PRODUCT_NAME_LEGACY);
+    number = Info_ValueForKey(info, "qz");
     version = Info_ValueForKey(info, "version");
-    cgs.qzVersion = !Q_stricmpn(version, PRODUCT_NAME " v", sizeof(PRODUCT_NAME " v") - 1)
+    cgs.qzVersion = number[0] ? BG_QzVersion(number)
+                      : !Q_stricmpn(version, PRODUCT_NAME " v", sizeof(PRODUCT_NAME " v") - 1)
                           ? BG_QzVersion(version + sizeof(PRODUCT_NAME " v") - 1)
                       : !Q_stricmpn(version, PRODUCT_NAME_LEGACY " v", sizeof(PRODUCT_NAME_LEGACY " v") - 1)
                           ? BG_QzVersion(version + sizeof(PRODUCT_NAME_LEGACY " v") - 1)
@@ -1679,9 +1682,21 @@ static void CG_ParseDamageReport(void) {
     }
 }
 
+static void CG_CopyPlayerChat(char* text, int size) {
+    const char* p = CG_Argv(1);
+
+    while (*p >= '0' && *p <= '9') { p++; }
+    if (*p == ' ') { p++; }
+    if ((int)strlen(p) >= size) {
+        size = Q_UTF8_Start(p, size) + 1;
+    }
+    Q_strncpyz(text, p, size);
+    CG_RemoveChatEscapeChar(text);
+}
+
 static void CG_ServerCommand(void) {
     const char* cmd;
-    char text[MAX_SAY_TEXT];
+    char text[MAX_SAY_TEXT + 64];
 
     cmd = CG_Argv(0);
 
@@ -1762,13 +1777,7 @@ static void CG_ServerCommand(void) {
         if (cg_chatbeep.integer) {
             trap_S_StartLocalSound(cgs.media.talkSound, CHAN_LOCAL_SOUND);
         }
-        {
-            const char* p = CG_Argv(1);
-            while (*p >= '0' && *p <= '9') { p++; }
-            if (*p == ' ') { p++; }
-            Q_strncpyz(text, p, MAX_SAY_TEXT);
-        }
-        CG_RemoveChatEscapeChar(text);
+        CG_CopyPlayerChat(text, sizeof(text));
         CG_ChatConsoleAvatar(CG_ChatSender(CG_Argv(1)));
         CG_Printf("%s\n", text);
         CG_StreamerChat(CG_ChatSender(CG_Argv(1)), qfalse, text);
@@ -1823,13 +1832,7 @@ static void CG_ServerCommand(void) {
         if (cg_teamChatBeep.integer) {
             trap_S_StartLocalSound(cgs.media.talkSound, CHAN_LOCAL_SOUND);
         }
-        {
-            const char* p = CG_Argv(1);
-            while (*p >= '0' && *p <= '9') { p++; }
-            if (*p == ' ') { p++; }
-            Q_strncpyz(text, p, MAX_SAY_TEXT);
-        }
-        CG_RemoveChatEscapeChar(text);
+        CG_CopyPlayerChat(text, sizeof(text));
         CG_ChatConsoleAvatar(CG_ChatSender(CG_Argv(1)));
         CG_Printf("%s\n", text);
         CG_StreamerChat(CG_ChatSender(CG_Argv(1)), qtrue, text);
